@@ -1,4 +1,5 @@
 class Node {
+	parent;
 	neighbors = [];
 
 	constructor(value) {
@@ -6,85 +7,111 @@ class Node {
 	}
 
 	generateNeighbors = function () {
-		const adjacentMatrices = generateAdjacentMatrices(this.value);
+		const adjacentMatrices = this.#generateAdjacentMatrices(this.value);
 
 		adjacentMatrices.forEach((matrix) => {
 			this.neighbors.push(new Node(matrix));
 		});
 	};
+
+	#generateAdjacentMatrices = function (value) {
+		let adjacentMatrices = [];
+		const row1 = value[0];
+		let row2 = 2;
+		const col1 = value[1];
+		let col2 = 1;
+
+		let move;
+
+		// move up-left
+		for (let i = 0; i <= 1; i++) {
+			move = [row1 + row2, col1 - col2];
+			if (this.#isMoveValid(move)) adjacentMatrices.push(move);
+			col2++;
+			row2--;
+		}
+
+		// move up-right
+		((row2 = 2), (col2 = 1));
+		for (let i = 0; i <= 1; i++) {
+			move = [row1 + row2, col1 + col2];
+			if (this.#isMoveValid(move)) adjacentMatrices.push(move);
+			col2++;
+			row2--;
+		}
+
+		// move down-left
+		((row2 = 2), (col2 = 1));
+		for (let i = 0; i <= 1; i++) {
+			move = [row1 - row2, col1 - col2];
+			if (this.#isMoveValid(move)) adjacentMatrices.push(move);
+			col2++;
+			row2--;
+		}
+
+		// move down-right
+		((row2 = 2), (col2 = 1));
+		for (let i = 0; i <= 1; i++) {
+			move = [row1 - row2, col1 + col2];
+			if (this.#isMoveValid(move)) adjacentMatrices.push(move);
+			col2++;
+			row2--;
+		}
+
+		return adjacentMatrices;
+	};
+
+	#isMoveValid = function (move) {
+		return move[0] >= 0 && move[0] <= 7 && move[1] >= 0 && move[1] <= 7
+			? true
+			: false;
+	};
 }
 
 const knightMoves = function (start, target) {
-	let haveVisited = [];
 	const startingPos = new Node(start);
 	startingPos.generateNeighbors();
-
-	return startingPos;
+	return findShortestPossibleMoves(startingPos, target);
 };
 
-const generateAdjacentMatrices = function (value) {
-	let adjacentMatrices = [];
-	const col1 = value[0];
-	let col2 = 1;
-	const row1 = value[1];
-	let row2 = 2;
+const findShortestPossibleMoves = function (startingNode, target) {
+	let seenNodes = new Set();
+	let queue = [];
 
-	for (let i = 0; i <= 1; i++) {
-		const move = moveUpLeft(row1, row2, col1, col2);
-		if (isMoveValid(move)) adjacentMatrices.push(move);
-		col2++;
-		row2--;
+	queue.push(startingNode);
+	let currentNode = queue[0];
+
+	while (queue.length >= 1) {
+		currentNode = queue[0];
+		queue.shift();
+		seenNodes.add(currentNode.value.toString());
+
+		if (currentNode.neighbors.length < 1) currentNode.generateNeighbors();
+
+		const isTargetFound = currentNode.neighbors.some((node) => {
+			if (node.value.toString() === target.toString()) return true;
+		});
+
+		if (isTargetFound) break;
+
+		currentNode.neighbors.forEach((node) => {
+			if (!seenNodes.has(node.value.toString())) {
+				node.parent = currentNode;
+				queue.push(node);
+			}
+		});
 	}
 
-	((row2 = 2), (col2 = 1));
-	for (let i = 0; i <= 1; i++) {
-		const move = moveUpRight(row1, row2, col1, col2);
-		if (isMoveValid(move)) adjacentMatrices.push(move);
-		col2++;
-		row2--;
+	let paths = [];
+	paths.push(target.toString());
+	while (currentNode !== null) {
+		paths.push(currentNode.value.toString());
+		currentNode = currentNode.parent ?? null;
 	}
 
-	((row2 = 2), (col2 = 1));
-	for (let i = 0; i <= 1; i++) {
-		const move = moveDownLeft(row1, row2, col1, col2);
-		if (isMoveValid(move)) adjacentMatrices.push(move);
-		col2++;
-		row2--;
-	}
-
-	((row2 = 2), (col2 = 1));
-	for (let i = 0; i <= 1; i++) {
-		const move = moveDownRight(row1, row2, col1, col2);
-		if (isMoveValid(move)) adjacentMatrices.push(move);
-		col2++;
-		row2--;
-	}
-
-	return adjacentMatrices;
+	return paths;
 };
 
-const moveUpLeft = function (row1, row2, col1, col2) {
-	return [row1 + row2, col1 - col2];
-};
-
-const moveUpRight = function (row1, row2, col1, col2) {
-	return [row1 + row2, col1 + col2];
-};
-
-const moveDownLeft = function (row1, row2, col1, col2) {
-	return [row1 - row2, col1 - col2];
-};
-
-const moveDownRight = function (row1, row2, col1, col2) {
-	return [row1 - row2, col1 + col2];
-};
-
-const isMoveValid = function (move) {
-	return move[0] >= 0 && move[0] <= 7 && move[1] >= 0 && move[1] <= 7
-		? true
-		: false;
-};
-
-console.log(knightMoves([0, 0], [3, 3]));
+console.log(knightMoves([3, 3], [7, 7]));
 
 export { knightMoves };
