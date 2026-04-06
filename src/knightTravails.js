@@ -2,69 +2,37 @@ class Node {
 	parent;
 	neighbors = [];
 
-	constructor(value) {
-		this.value = value;
+	constructor(position) {
+		this.position = position;
 	}
 
 	generateNeighbors = function () {
-		const adjacentMatrices = this.#generateAdjacentMatrices(this.value);
-
-		adjacentMatrices.forEach((matrix) => {
+		const adjacentNodes = this.#generateAdjacentNodes(this.position);
+		adjacentNodes.forEach((matrix) => {
 			this.neighbors.push(new Node(matrix));
 		});
 	};
 
-	#generateAdjacentMatrices = function (value) {
+	#generateAdjacentNodes = function (startPos) {
 		let adjacentMatrices = [];
-		const row1 = value[0];
-		let row2 = 2;
-		const col1 = value[1];
-		let col2 = 1;
+		let possibleMove;
+		const horseMovesVector = [
+			[2, 1],
+			[2, -1],
+			[1, 2],
+			[1, -2],
+			[-1, 2],
+			[-1, -2],
+			[-2, 1],
+			[-2, -1],
+		];
 
-		let move;
-
-		// move up-left
-		for (let i = 0; i <= 1; i++) {
-			move = [row1 + row2, col1 - col2];
-			if (this.#isMoveValid(move)) adjacentMatrices.push(move);
-			col2++;
-			row2--;
-		}
-
-		// move up-right
-		((row2 = 2), (col2 = 1));
-		for (let i = 0; i <= 1; i++) {
-			move = [row1 + row2, col1 + col2];
-			if (this.#isMoveValid(move)) adjacentMatrices.push(move);
-			col2++;
-			row2--;
-		}
-
-		// move down-left
-		((row2 = 2), (col2 = 1));
-		for (let i = 0; i <= 1; i++) {
-			move = [row1 - row2, col1 - col2];
-			if (this.#isMoveValid(move)) adjacentMatrices.push(move);
-			col2++;
-			row2--;
-		}
-
-		// move down-right
-		((row2 = 2), (col2 = 1));
-		for (let i = 0; i <= 1; i++) {
-			move = [row1 - row2, col1 + col2];
-			if (this.#isMoveValid(move)) adjacentMatrices.push(move);
-			col2++;
-			row2--;
-		}
+		horseMovesVector.forEach((move) => {
+			possibleMove = [startPos[0] + move[0], startPos[1] + move[1]];
+			if (isMoveValid(possibleMove)) adjacentMatrices.push(possibleMove);
+		});
 
 		return adjacentMatrices;
-	};
-
-	#isMoveValid = function (move) {
-		return move[0] >= 0 && move[0] <= 7 && move[1] >= 0 && move[1] <= 7
-			? true
-			: false;
 	};
 }
 
@@ -75,6 +43,8 @@ const knightMoves = function (start, target) {
 };
 
 const findShortestPossibleMoves = function (startingNode, target) {
+	if (!isMoveValid(target)) return -1;
+
 	let seenNodes = new Set();
 	let queue = [];
 
@@ -84,18 +54,18 @@ const findShortestPossibleMoves = function (startingNode, target) {
 	while (queue.length >= 1) {
 		currentNode = queue[0];
 		queue.shift();
-		seenNodes.add(currentNode.value.toString());
+		seenNodes.add(currentNode.position.toString());
 
 		if (currentNode.neighbors.length < 1) currentNode.generateNeighbors();
 
 		const isTargetFound = currentNode.neighbors.some((node) => {
-			if (node.value.toString() === target.toString()) return true;
+			if (node.position.toString() === target.toString()) return true;
 		});
 
 		if (isTargetFound) break;
 
 		currentNode.neighbors.forEach((node) => {
-			if (!seenNodes.has(node.value.toString())) {
+			if (!seenNodes.has(node.position.toString())) {
 				node.parent = currentNode;
 				queue.push(node);
 			}
@@ -104,14 +74,19 @@ const findShortestPossibleMoves = function (startingNode, target) {
 
 	let paths = [];
 	paths.push(target.toString());
+
 	while (currentNode !== null) {
-		paths.push(currentNode.value.toString());
+		paths.push(currentNode.position.toString());
 		currentNode = currentNode.parent ?? null;
 	}
 
-	return paths;
+	return paths.reverse();
 };
 
-console.log(knightMoves([3, 3], [7, 7]));
+const isMoveValid = function (move) {
+	return move[0] >= 0 && move[0] <= 7 && move[1] >= 0 && move[1] <= 7;
+};
+
+console.log(knightMoves([3, 3], [4, 3]));
 
 export { knightMoves };
